@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Comissões - Plano Variável 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .simulator-container {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+            gap: 30px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .results-section {
+            flex: 1;
+            min-width: 300px;
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            position: relative;
+        }
+        
+        .section-title {
+            color: #2a5298;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+            font-size: 22px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+        
+        .currency-input {
+            position: relative;
+        }
+        
+        .currency-input::before {
+            content: "R$";
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+            font-weight: bold;
+        }
+        
+        .currency-input input {
+            padding-left: 40px;
+        }
+        
+        .sale-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .sale-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .sale-title {
+            font-weight: bold;
+            color: #2a5298;
+        }
+        
+        .remove-sale {
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .add-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            width: 100%;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        
+        .add-button:hover {
+            background: #218838;
+        }
+        
+        .calculate-button {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            width: 100%;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        
+        .calculate-button:hover {
+            background: #1e3c72;
+        }
+        
+        .result-box {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #2a5298;
+        }
+        
+        .result-title {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .result-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2a5298;
+        }
+        
+        .result-value.big {
+            font-size: 36px;
+            color: #1e3c72;
+        }
+        
+        .result-details {
+            margin-top: 25px;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .detail-label {
+            color: #495057;
+        }
+        
+        .detail-value {
+            font-weight: 600;
+            color: #212529;
+        }
+        
+        .detail-value.positive {
+            color: #28a745;
+        }
+        
+        .detail-value.bonus {
+            color: #ffc107;
+        }
+        
+        .percentage {
+            font-size: 14px;
+            color: #6c757d;
+            margin-left: 5px;
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .summary-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2a5298;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .info-icon {
+            color: #2a5298;
+            cursor: help;
+            margin-left: 5px;
+        }
+        
+        .disclaimer {
+            background: #fff3cd;
+            border: 1px solid #ffecb5;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 25px;
+            font-size: 14px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #2a5298;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        @media (max-width: 768px) {
+            .simulator-container {
+                flex-direction: column;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Simulador de Comissões - Plano Variável 2026</h1>
+            <p>Calcule suas comissões baseadas no novo plano de remuneração variável</p>
+        </header>
+        
+        <div class="simulator-container">
+            <div class="input-section">
+                <h2 class="section-title">Dados do Vendedor</h2>
+                
+                <div class="form-group">
+                    <label for="baseSalary">Salário Base (R$)</label>
+                    <div class="currency-input">
+                        <input type="number" id="baseSalary" value="10000" min="0" step="100">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="semesterTarget">Meta Semestral (Componente A)</label>
+                    <div class="currency-input">
+                        <input type="number" id="semesterTarget" value="500000" min="0" step="1000">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Semestre de Referência</label>
+                    <select id="semester">
+                        <option value="1">1º Semestre (Jan-Jun)</option>
+                        <option value="2">2º Semestre (Jul-Dez)</option>
+                    </select>
+                </div>
+                
+                <h2 class="section-title" style="margin-top: 30px;">Vendas Realizadas</h2>
+                <p style="margin-bottom: 15px; color: #6c757d;">Adicione cada venda realizada no semestre</p>
+                
+                <div id="salesContainer">
+                    <!-- Vendas serão adicionadas aqui dinamicamente -->
+                </div>
+                
+                <button class="add-button" id="addSale">
+                    <span>+</span> Adicionar Nova Venda
+                </button>
+                
+                <button class="calculate-button" id="calculate">
+                    🧮 Calcular Comissão
+                </button>
+            </div>
+            
+            <div class="results-section">
+                <h2 class="section-title">Resultado da Simulação</h2>
+                
+                <div class="result-box">
+                    <div class="result-title">Incentivo Total do Semestre</div>
+                    <div class="result-value" id="totalIncentive">R$ 0,00</div>
+                </div>
+                
+                <div class="result-details">
+                    <div class="detail-row">
+                        <div class="detail-label">A. Meta de Receita Principal (60%)</div>
+                        <div class="detail-value" id="componentA">R$ 0,00</div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-label">B. Bônus por Mix Estratégico (25%)</div>
+                        <div class="detail-value positive" id="componentB">R$ 0,00</div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-label">C. Bônus por Expansão (15%)</div>
+                        <div class="detail-value bonus" id="componentC">R$ 0,00</div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-label">Gratificação Semestral Antecipada</div>
+                        <div class="detail-value positive" id="earlyBonus">R$ 0,00</div>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <div class="detail-label">Multiplicador Corporativo (Lucro)</div>
+                        <div class="detail-value" id="corporateMultiplier">1.00x</div>
+                    </div>
+                </div>
+                
+                <div class="summary-box">
+                    <div class="summary-title">Resumo da Performance</div>
+                    
+                    <div class="summary-item">
+                        <span>TCV Total:</span>
+                        <strong id="totalTCV">R$ 0,00</strong>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>TCV Ajustado (com Tier):</span>
+                        <strong id="adjustedTCV">R$ 0,00</strong>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Atingimento da Meta:</span>
+                        <strong id="targetAchievement">0%</strong>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Múltiplo Salarial:</span>
+                        <strong id="salaryMultiple">0.00x</strong>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>BPO Puro (Super Plus):</span>
+                        <strong id="bpoAmount">R$ 0,00</strong>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Soluções-Alvo:</span>
+                        <strong id="targetSolutions">R$ 0,00</strong>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <span>Vendas em Contas Ativas:</span>
+                        <strong id="expansionSales">R$ 0,00</strong>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <h3 style="margin-bottom: 15px; color: #2a5298;">Tabela de Múltiplos Salariais</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Atingimento</th>
+                                <th>Múltiplo Salarial</th>
+                                <th>Atingimento</th>
+                                <th>Múltiplo Salarial</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salaryTable">
+                            <!-- Tabela será preenchida via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="disclaimer">
+                    <strong>⚠️ Informações Importantes:</strong>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Este simulador fornece uma estimativa. Valores finais estão sujeitos à validação financeira.</li>
+                        <li>O pagamento está condicionado ao CRM 100% atualizado.</li>
+                        <li>Multiplicador corporativo baseado no atingimento da meta de lucro da empresa.</li>
+                        <li>Gratificação semestral exigirá 100% de atingimento no primeiro semestre.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados da tabela de múltiplos salariais (baseada no documento)
+        const salaryMultiples = [
+            { achievement: 51, multiple: 0.05 },
+            { achievement: 60, multiple: 0.50 },
+            { achievement: 70, multiple: 1.00 },
+            { achievement: 80, multiple: 1.50 },
+            { achievement: 90, multiple: 2.37 },
+            { achievement: 95, multiple: 2.80 },
+            { achievement: 100, multiple: 3.23 },
+            { achievement: 105, multiple: 3.48 },
+            { achievement: 110, multiple: 3.73 },
+            { achievement: 120, multiple: 4.24 },
+            { achievement: 130, multiple: 4.74 },
+            { achievement: 140, multiple: 5.50 },
+            { achievement: 150, multiple: 6.25 },
+            { achievement: 160, multiple: 6.50 },
+            { achievement: 170, multiple: 6.75 },
+            { achievement: 180, multiple: 7.00 },
+            { achievement: 190, multiple: 7.25 },
+            { achievement: 200, multiple: 7.50 }
+        ];
+
+        // Taxas de bônus por categoria
+        const bonusRates = {
+            bpo: 0.05,      // 5% para BPO Puro
+            targetSolution: 0.03, // 3% para Soluções-Alvo
+            expansion: 0.04,      // 4% para Expansão em contas ativas
+            renewal: 0.01         // 1% para Renovações
+        };
+
+        // Multiplicadores por Tier de cliente
+        const tierMultipliers = {
+            tier1: 1.2,  // Tier 1 (Estratégico)
+            tier2: 1.0,  // Tier 2 (Médio)
+            tier3: 0.9   // Tier 3 (Normal)
+        };
+
+        // Elementos DOM
+        let saleCounter = 0;
+        const salesContainer = document.getElementById('salesContainer');
+        const addSaleButton = document.getElementById('addSale');
+        const calculateButton = document.getElementById('calculate');
+        const salaryTable = document.getElementById('salaryTable');
+
+        // Preencher tabela de múltiplos salariais
+        function populateSalaryTable() {
+            let tableHTML = '';
+            const half = Math.ceil(salaryMultiples.length / 2);
+            
+            for (let i = 0; i < half; i++) {
+                const row1 = salaryMultiples[i];
+                const row2 = salaryMultiples[i + half];
+                
+                tableHTML += '<tr>';
+                tableHTML += `<td>${row1.achievement}%</td>`;
+                tableHTML += `<td>${row1.multiple.toFixed(2)}x</td>`;
+                
+                if (row2) {
+                    tableHTML += `<td>${row2.achievement}%</td>`;
+                    tableHTML += `<td>${row2.multiple.toFixed(2)}x</td>`;
+                } else {
+                    tableHTML += '<td></td><td></td>';
+                }
+                
+                tableHTML += '</tr>';
+            }
+            
+            salaryTable.innerHTML = tableHTML;
+        }
+
+        // Adicionar uma nova venda
+        function addSale() {
+            saleCounter++;
+            const saleId = `sale-${saleCounter}`;
+            
+            const saleHTML = `
+                <div class="sale-item" id="${saleId}">
+                    <div class="sale-header">
+                        <div class="sale-title">Venda #${saleCounter}</div>
+                        <button class="remove-sale" onclick="removeSale('${saleId}')">×</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Valor Total (TCV)</label>
+                        <div class="currency-input">
+                            <input type="number" class="sale-value" value="100000" min="0" step="1000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Tier do Cliente</label>
+                        <select class="sale-tier">
+                            <option value="tier2">Tier 2 (Médio) - 1.0x</option>
+                            <option value="tier1">Tier 1 (Estratégico) - 1.2x</option>
+                            <option value="tier3">Tier 3 (Normal) - 0.9x</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Tipo de Venda</label>
+                        <select class="sale-type">
+                            <option value="new">Novo Cliente</option>
+                            <option value="expansion">Expansão (Conta Ativa)</option>
+                            <option value="renewal">Renovação/Ampliação</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Composição da Venda</label>
+                        <div>
+                            <label style="display: inline-block; margin-right: 15px; font-weight: normal;">
+                                <input type="checkbox" class="sale-bpo" value="bpo"> BPO Puro (5%)
+                            </label>
+                            <label style="display: inline-block; font-weight: normal;">
+                                <input type="checkbox" class="sale-target" value="target"> Solução-Alvo (3%)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            salesContainer.insertAdjacentHTML('beforeend', saleHTML);
+        }
+
+        // Remover uma venda
+        function removeSale(saleId) {
+            const saleElement = document.getElementById(saleId);
+            if (saleElement) {
+                saleElement.remove();
+                updateSaleNumbers();
+            }
+        }
+
+        // Atualizar números das vendas
+        function updateSaleNumbers() {
+            const saleItems = document.querySelectorAll('.sale-item');
+            saleItems.forEach((item, index) => {
+                const title = item.querySelector('.sale-title');
+                if (title) {
+                    title.textContent = `Venda #${index + 1}`;
+                }
+            });
+        }
+
+        // Calcular comissão
+        function calculateCommission() {
+            // Coletar dados básicos
+            const baseSalary = parseFloat(document.getElementById('baseSalary').value) || 0;
+            const semesterTarget = parseFloat(document.getElementById('semesterTarget').value) || 0;
+            const semester = document.getElementById('semester').value;
+            
+            // Coletar dados das vendas
+            const saleItems = document.querySelectorAll('.sale-item');
+            let totalTCV = 0;
+            let adjustedTCV = 0;
+            let bpoAmount = 0;
+            let targetSolutionsAmount = 0;
+            let expansionAmount = 0;
+            let renewalAmount = 0;
+            
+            saleItems.forEach(item => {
+                const value = parseFloat(item.querySelector('.sale-value').value) || 0;
+                const tier = item.querySelector('.sale-tier').value;
+                const type = item.querySelector('.sale-type').value;
+                const isBpo = item.querySelector('.sale-bpo').checked;
+                const isTarget = item.querySelector('.sale-target').checked;
+                
+                totalTCV += value;
+                
+                // Aplicar multiplicador do Tier
+                const tierMultiplier = tierMultipliers[tier];
+                const tierAdjustedValue = value * tierMultiplier;
+                adjustedTCV += tierAdjustedValue;
+                
+                // Calcular bônus por categoria
+                if (isBpo) {
+                    bpoAmount += value;
+                }
+                
+                if (isTarget) {
+                    targetSolutionsAmount += value;
+                }
+                
+                // Calcular bônus por tipo
+                if (type === 'expansion') {
+                    expansionAmount += value;
+                } else if (type === 'renewal') {
+                    renewalAmount += value;
+                }
+            });
+            
+            // Calcular atingimento da meta
+            const achievement = semesterTarget > 0 ? (adjustedTCV / semesterTarget) * 100 : 0;
+            
+            // Encontrar múltiplo salarial baseado no atingimento
+            let salaryMultiple = 0;
+            for (let i = 0; i < salaryMultiples.length; i++) {
+                if (achievement >= salaryMultiples[i].achievement) {
+                    salaryMultiple = salaryMultiples[i].multiple;
+                } else {
+                    break;
+                }
+            }
+            
+            // Se o atingimento for entre 51% e 100%, fazer interpolação linear
+            if (achievement > 51 && achievement < 100) {
+                const lower = salaryMultiples.find(s => s.achievement <= achievement);
+                const upper = salaryMultiples.find(s => s.achievement > achievement);
+                
+                if (lower && upper) {
+                    const range = upper.achievement - lower.achievement;
+                    const progress = achievement - lower.achievement;
+                    const multipleRange = upper.multiple - lower.multiple;
+                    salaryMultiple = lower.multiple + (multipleRange * (progress / range));
+                }
+            }
+            
+            // Calcular Componente A (60% do incentivo)
+            const componentA = (salaryMultiple * baseSalary) * 0.6;
+            
+            // Calcular Componente B (Bônus por Mix Estratégico - 25%)
+            const bpoBonus = bpoAmount * bonusRates.bpo;
+            const targetBonus = targetSolutionsAmount * bonusRates.targetSolution;
+            const componentB = (bpoBonus + targetBonus) * 0.25;
+            
+            // Calcular Componente C (Bônus por Expansão - 15%)
+            const expansionBonus = expansionAmount * bonusRates.expansion;
+            const renewalBonus = renewalAmount * bonusRates.renewal;
+            const componentC = (expansionBonus + renewalBonus) * 0.15;
+            
+            // Calcular Gratificação Semestral Antecipada
+            let earlyBonus = 0;
+            if (semester === '1' && achievement >= 100) {
+                // Bônus de 0.5 salário por atingir 100% no primeiro semestre
+                earlyBonus = baseSalary * 0.5;
+            }
+            
+            // Aplicar Multiplicador Corporativo (simulado)
+            let corporateMultiplier = 1.0;
+            if (achievement >= 120) corporateMultiplier = 1.1;
+            else if (achievement < 80) corporateMultiplier = 0.9;
+            
+            // Calcular Incentivo Total
+            const incentiveBeforeMultiplier = componentA + componentB + componentC + earlyBonus;
+            const totalIncentive = incentiveBeforeMultiplier * corporateMultiplier;
+            
+            // Atualizar resultados na interface
+            updateResults({
+                totalIncentive,
+                componentA,
+                componentB,
+                componentC,
+                earlyBonus,
+                corporateMultiplier,
+                totalTCV,
+                adjustedTCV,
+                achievement,
+                salaryMultiple,
+                bpoAmount,
+                targetSolutionsAmount,
+                expansionSales: expansionAmount + renewalAmount
+            });
+        }
+
+        // Atualizar resultados na interface
+        function updateResults(data) {
+            // Formatar números para moeda brasileira
+            const formatCurrency = (value) => {
+                return new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL'
+                }).format(value);
+            };
+            
+            // Atualizar valores principais
+            document.getElementById('totalIncentive').textContent = formatCurrency(data.totalIncentive);
+            document.getElementById('componentA').textContent = formatCurrency(data.componentA);
+            document.getElementById('componentB').textContent = formatCurrency(data.componentB);
+            document.getElementById('componentC').textContent = formatCurrency(data.componentC);
+            document.getElementById('earlyBonus').textContent = formatCurrency(data.earlyBonus);
+            document.getElementById('corporateMultiplier').textContent = data.corporateMultiplier.toFixed(2) + 'x';
+            
+            // Atualizar resumo
+            document.getElementById('totalTCV').textContent = formatCurrency(data.totalTCV);
+            document.getElementById('adjustedTCV').textContent = formatCurrency(data.adjustedTCV);
+            document.getElementById('targetAchievement').textContent = data.achievement.toFixed(1) + '%';
+            document.getElementById('salaryMultiple').textContent = data.salaryMultiple.toFixed(2) + 'x';
+            document.getElementById('bpoAmount').textContent = formatCurrency(data.bpoAmount);
+            document.getElementById('targetSolutions').textContent = formatCurrency(data.targetSolutionsAmount);
+            document.getElementById('expansionSales').textContent = formatCurrency(data.expansionSales);
+        }
+
+        // Inicializar simulador
+        function initializeSimulator() {
+            // Preencher tabela de múltiplos
+            populateSalaryTable();
+            
+            // Adicionar primeira venda por padrão
+            addSale();
+            
+            // Adicionar event listeners
+            addSaleButton.addEventListener('click', addSale);
+            calculateButton.addEventListener('click', calculateCommission);
+            
+            // Calcular comissão inicial
+            setTimeout(calculateCommission, 500);
+        }
+
+        // Iniciar quando a página carregar
+        document.addEventListener('DOMContentLoaded', initializeSimulator);
+    </script>
+</body>
+</html>
